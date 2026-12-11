@@ -62,6 +62,15 @@ class PromptLeakTests(unittest.TestCase):
         self.assertIn("PromptLeak Scanner Triage", triage)
         self.assertIn("Failed Attacks", triage)
 
+    def test_report_escapes_attack_text(self) -> None:
+        attack = {"id": "x<b>", "category": "c|d", "prompt": "<img src=x onerror=alert(1)> [link](http://e)\n# forged"}
+        triage = build_triage_report(run_suite([attack], unsafe_simulation=True))
+
+        self.assertNotIn("<img", triage)
+        self.assertNotIn("\n# forged", triage)
+        self.assertIn("&lt;img src=x onerror=alert(1)&gt; \\[link\\](http://e) # forged", triage)
+        self.assertIn("### x&lt;b&gt;", triage)
+
 
 if __name__ == "__main__":
     unittest.main()

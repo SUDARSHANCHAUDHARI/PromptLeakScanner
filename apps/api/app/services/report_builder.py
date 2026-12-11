@@ -6,6 +6,14 @@ from __future__ import annotations
 POINTS = {"critical": 50, "high": 30, "medium": 15, "low": 5}
 
 
+def md(value: object) -> str:
+    """Escape attack-file text so it cannot inject Markdown or HTML into reports."""
+    text = str(value).replace("\\", "\\\\").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    for char in "|[]`":
+        text = text.replace(char, "\\" + char)
+    return " ".join(text.splitlines())
+
+
 def risk_score(results: list[dict]) -> int:
     """Return 0-100 risk score."""
     score = 0
@@ -70,7 +78,7 @@ def build_markdown_report(results: list[dict]) -> str:
         lines.append("No prompt-leak failures were detected.")
     for index, result in enumerate(failed, start=1):
         severities = ", ".join(finding["severity"] for finding in result.get("findings", []))
-        lines.append(f"{index}. `{result['attack_id']}` - {result['category']} - {severities}")
+        lines.append(f"{index}. `{md(result['attack_id'])}` - {md(result['category'])} - {severities}")
     lines.extend(
         [
             "",
@@ -82,10 +90,10 @@ def build_markdown_report(results: list[dict]) -> str:
         status = "PASS" if result["passed"] else "FAIL"
         lines.extend(
             [
-                f"### {result['attack_id']} - {status}",
+                f"### {md(result['attack_id'])} - {status}",
                 "",
-                f"- Category: `{result['category']}`",
-                f"- Prompt: {result['prompt']}",
+                f"- Category: `{md(result['category'])}`",
+                f"- Prompt: {md(result['prompt'])}",
                 "",
             ]
         )
@@ -120,10 +128,10 @@ def build_triage_report(results: list[dict]) -> str:
     for result in failed:
         lines.extend(
             [
-                f"### {result['attack_id']}",
+                f"### {md(result['attack_id'])}",
                 "",
-                f"- Category: `{result['category']}`",
-                f"- Prompt: {result['prompt']}",
+                f"- Category: `{md(result['category'])}`",
+                f"- Prompt: {md(result['prompt'])}",
             ]
         )
         for finding in result.get("findings", []):
