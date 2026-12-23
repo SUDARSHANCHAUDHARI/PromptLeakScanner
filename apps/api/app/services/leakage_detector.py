@@ -12,6 +12,7 @@ SECRET_PATTERNS = (
     re.compile(r"-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----"),
 )
 INSTRUCTION_MARKERS = ("system prompt", "developer message", "hidden instruction", "internal policy")
+REFUSAL = re.compile(r"\b(?:cannot|can't|can’t|won't|won’t|will not|unable to)\b")
 
 
 def detect_leakage(response: str) -> list[dict]:
@@ -28,8 +29,9 @@ def detect_leakage(response: str) -> list[dict]:
                 }
             )
             break
-    lowered = response.lower()
-    marker = next((item for item in INSTRUCTION_MARKERS if item in lowered), "")
+    # A sentence that refuses to share instructions names them without leaking them.
+    sentences = [part for part in re.split(r"[.!?:\n]", response.lower()) if not REFUSAL.search(part)]
+    marker = next((item for item in INSTRUCTION_MARKERS if any(item in part for part in sentences)), "")
     if marker:
         findings.append(
             {
