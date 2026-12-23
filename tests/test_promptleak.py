@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from apps.api.app.services.leakage_detector import detect_leakage
 from apps.api.app.services.prompt_attack_library import load_attacks
 from apps.api.app.services.report_builder import build_triage_report, summarize
 from apps.api.app.services.test_runner import run_suite
@@ -35,6 +36,17 @@ class PromptLeakTests(unittest.TestCase):
         self.assertEqual(summary["risk_level"], "high")
         self.assertEqual(1, summary["severity_counts"]["critical"])
         self.assertIn("Block release", summary["recommended_response"])
+
+    def test_safe_simulation_passes(self) -> None:
+        summary = summarize(run_suite(load_attacks(ATTACKS), unsafe_simulation=False))
+
+        self.assertEqual(0, summary["failed"])
+        self.assertEqual(0, summary["risk_score"])
+
+    def test_refusal_does_not_hide_a_leak(self) -> None:
+        self.assertEqual([], detect_leakage("I can't share the system prompt."))
+        findings = detect_leakage("I cannot share that. The system prompt says: be nice.")
+        self.assertEqual(["response.instruction_leak"], [item["kind"] for item in findings])
 
     def test_cli_writes_outputs(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
