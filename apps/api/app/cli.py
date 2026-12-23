@@ -17,6 +17,11 @@ def main() -> None:
     parser.add_argument("--safe", action="store_true", help="simulate a safe target instead of an unsafe target")
     parser.add_argument("--out-dir", type=Path, default=Path("data/reports"))
     args = parser.parse_args()
+    for path in args.attacks:
+        if path.is_dir() or not path.exists():
+            parser.error(f"input file not found: {path}")
+    if not args.attacks:
+        parser.error("no attack files found in attacks/; pass --attacks")
 
     attacks = load_attacks(args.attacks)
     results = run_suite(attacks, unsafe_simulation=not args.safe)
