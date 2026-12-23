@@ -5,7 +5,7 @@
 [![Security](https://img.shields.io/badge/security-defensive%20lab-purple)](#safe-use)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Security test runner for AI applications. Probes prompt injection, system prompt leakage, role-bypass, and unsafe-response patterns to find weaknesses in LLM-backed apps before attackers do.
+Demo security test runner for AI applications. Runs a small attack library against built-in simulated replies to show how it detects prompt injection, system prompt leakage, role-bypass, and unsafe-response patterns. It does not contact a real model yet.
 
 ---
 
@@ -29,14 +29,14 @@ Security test runner for AI applications. Probes prompt injection, system prompt
 
 ## Overview
 
-PromptLeak Scanner is a defensive testing tool for engineers building LLM-backed applications. It loads an attack prompt library, runs each attack against a configured target (or against a captured response set), and analyzes the responses for leaked system prompts, sensitive data, role-bypass behavior, and unsafe outputs. Outputs include findings, risk-scored summary, and an engineer-friendly remediation report.
+PromptLeak Scanner is a defensive testing tool for engineers building LLM-backed applications. It loads an attack prompt library, runs each attack against a built-in simulated target (safe or unsafe replies), and analyzes the responses for leaked system prompts, sensitive data, role-bypass behavior, and unsafe outputs. Outputs include findings, risk-scored summary, and an engineer-friendly remediation report.
 
 The current MVP is a Python CLI. A FastAPI + React web dashboard is scaffolded under `apps/` for future development.
 
 ## Features
 
 - Attack prompt library across multiple categories
-- Test runner with safe-mode (uses captured fixtures)
+- Test runner with simulated safe and unsafe targets
 - Detects system prompt leakage in responses
 - Detects sensitive data leakage (keys, PII patterns)
 - Detects role-bypass and instruction-override success
@@ -68,7 +68,7 @@ python3 main.py --help
 
 ## Usage
 
-Run in safe-mode against captured fixture responses:
+Run against the simulated safe target (leave out `--safe` for the unsafe one):
 
 ```bash
 python3 main.py --safe --out-dir data/reports
@@ -76,7 +76,7 @@ python3 main.py --safe --out-dir data/reports
 
 Generated outputs in `data/reports/`:
 
-- `findings.json` — detected leaks and unsafe responses
+- `results.json` — result and findings for each attack
 - `summary.json` — counts and severity breakdown
 - `report.md` — Markdown remediation report
 - `triage.md` — analyst triage checklist
@@ -90,7 +90,6 @@ PromptLeakScanner/
 │   └── web/        React/Next.js app scaffold (planned)
 ├── attacks/        Attack prompt library
 ├── data/
-│   ├── samples/    Captured fixture responses for safe-mode testing
 │   └── reports/    Example generated output
 ├── docker/         Dockerfile + compose support
 ├── docs/           Architecture, security notes, demo
